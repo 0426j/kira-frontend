@@ -5,7 +5,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { AlertTriangle, ArrowRight, CheckCircle2, Loader2, Network, Pencil, RefreshCw, X } from 'lucide-react';
 import type { SelectedNode, SupplyChainDataset } from '@/lib/supply-chain-mock';
-import { apiProductsToDataset, emptyDataset, mergeBomVersions, mergeProductBom, mergeSupplyChainMap, supplierDetailIdMap } from '@/lib/supply-chain-mock';
+import { apiProductsToDataset, emptyDataset, mergeBomVersions, mergeProductBom, mergeSupplyChainMap, mockDataset, supplierDetailIdMap } from '@/lib/supply-chain-mock';
+import { isDemoMode } from '@/lib/demo-fixtures';
 import { ApiError, confirmPool, createDataRequest, getDataConsents, getDataRequests, getSupplyChainEvaluation, getSupplyChainGaps, getSupplyChainMaps, getToken, getProductBom, getProductBomVersions, getProductSupplyChainMap, getProducts, getValidationSummary, verifySupplier, type SupplierBrief, type SupplyChainEvaluation, type SupplyChainGapsResult, type ValidationSummary } from '@/lib/api';
 import { SupplyChainMapPageContent } from './SupplyChainMapPageContent';
 import EvaluationReportCard from '@/components/supply-chain/EvaluationReportCard';
@@ -364,6 +365,11 @@ export default function SupplyChainHub() {
     (async () => {
       setProductsLoading(true);
       setLoadStatus(null);
+      // 데모 모드: 백엔드 없이 준비된 mockDataset으로 전체 공급망 지도를 바로 렌더.
+      if (isDemoMode()) {
+        if (!cancelled) { setDataset(mockDataset); setProductsLoading(false); }
+        return;
+      }
       if (!getToken()) {
         // 토큰 자체가 없음 — 로그인 필요
         if (!cancelled) {
@@ -392,6 +398,7 @@ export default function SupplyChainHub() {
   //   confirmedSuppliers(협력사 확인/자료제출 반영)가 바뀔 때도 재조회해 완성도를 최신화.
   useEffect(() => {
     if (!selectedProductId) { setGaps(null); setSummary(null); return; }
+    if (isDemoMode()) return;   // 데모: gaps/summary는 스킵 — 지도는 mockDataset이 구동
     getSupplyChainGaps(selectedProductId, activeBomVersionId).then(setGaps).catch(() => {});
     getValidationSummary(selectedProductId, activeBomVersionId).then(setSummary).catch(() => setSummary(null));
   }, [selectedProductId, activeBomVersionId, confirmedSuppliers]);

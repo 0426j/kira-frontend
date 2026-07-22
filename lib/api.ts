@@ -19,6 +19,11 @@
  * 주의: React 컴포넌트에서 <form> 금지(onClick/onChange) — 본 모듈은 fetch만 담당.
  */
 
+// 데모 모드 — NEXT_PUBLIC_DEMO_MODE=1이면 백엔드 대신 가짜 응답(lib/demo-fixtures)을 쓴다.
+// 백엔드/EC2 없이 프론트만 Vercel에 띄운 "클릭 가능한 데모"용. 평소(미설정) 빌드엔 영향 없음.
+import { isDemoMode, resolveDemo, DEMO_TOKEN } from "./demo-fixtures";
+const DEMO_MODE = isDemoMode();
+
 // 같은 출처의 /api 접두어. next.config.js rewrite가 EC2 백엔드로 프록시한다.
 // (로컬에서 rewrite 없이 직접 백엔드를 부르려면 NEXT_PUBLIC_API_BASE_URL로 덮어쓰기)
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "/api";
@@ -30,6 +35,7 @@ const REFRESH_KEY = "kira_refresh_token";
 // 토큰 헬퍼 (localStorage — CSR 환경. SSR에서는 window 가드)
 // ───────────────────────────────────────────────────────────
 export function getToken(): string | null {
+  if (DEMO_MODE) return DEMO_TOKEN;   // 데모: 백엔드 없이 항상 로그인 상태로 취급
   if (typeof window === "undefined") return null;
   return window.localStorage.getItem(TOKEN_KEY);
 }
@@ -72,6 +78,7 @@ export function setSessionUser(user: SessionUser): void {
   window.localStorage.setItem(SESSION_KEY, JSON.stringify(user));
 }
 export function getSessionUser(): SessionUser | null {
+  if (DEMO_MODE) return { displayName: "데모 담당자", role: "admin", userId: "demo-user" };
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(SESSION_KEY);
@@ -214,6 +221,13 @@ async function request<T = unknown>(
   options: RequestOptions = {}
 ): Promise<T> {
   const { body, raw, headers, _retry, ...rest } = options;
+
+  // 데모 모드: 실제 네트워크 없이 가짜 응답. (raw면 snake 원본 유지, 아니면 camel 변환)
+  if (DEMO_MODE) {
+    const method = (rest.method ?? "GET").toString().toUpperCase();
+    const data = resolveDemo(path, method);
+    return (raw ? data : snakeToCamel<T>(data)) as T;
+  }
 
   const finalHeaders: Record<string, string> = {
     "Content-Type": "application/json",
