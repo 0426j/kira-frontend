@@ -366,8 +366,19 @@ export default function SupplyChainHub() {
       setProductsLoading(true);
       setLoadStatus(null);
       // 데모 모드: 백엔드 없이 준비된 mockDataset으로 전체 공급망 지도를 바로 렌더.
+      //   진입 게이트(제품 선택 → 맵 생성)를 건너뛰고 첫 제품(NCM811)으로 맵을 즉시 연다.
+      //   (게이트를 거치게 두면 빈 API가 트리를 덮어써 "1차 협력사 없음"으로 비어 보였다.)
       if (isDemoMode()) {
-        if (!cancelled) { setDataset(mockDataset); setProductsLoading(false); }
+        if (!cancelled) {
+          setDataset(mockDataset);
+          setProductsLoading(false);
+          const first = mockDataset.products[0];
+          if (first) {
+            setMapStarted(true);
+            setEntryProductId(first.product_id);
+            handleProductChange(first.product_id);
+          }
+        }
         return;
       }
       if (!getToken()) {
@@ -558,6 +569,28 @@ export default function SupplyChainHub() {
     setConfirmedSuppliers(new Set());
     setDataReviewDone(false); // 새 공급망 — STEP4 검토 확인 초기화
     setEditMode(false); // 새 공급망 진입 — 완료면 다시 잠금 상태로.
+
+    // 데모 모드: mockDataset이 이미 dataset에 로드돼 있으므로 API를 부르지 않는다.
+    //   (getProductBom/getProductSupplyChainMap이 데모에선 빈 값을 돌려주고, 그걸 병합하면
+    //    방금 깔아둔 mock 트리를 빈 값으로 덮어써 지도가 사라진다.) 대신 mockDataset에서
+    //    이 제품의 BOM 버전과 1차 협력사(tier 1)를 직접 파생해 STEP1·2를 통과시킨다.
+    if (isDemoMode()) {
+      const versionId =
+        explicitVersionId ?? mockDataset.bom_versions.find(v => v.product_id === productId)?.bom_version_id;
+      const tier1List: SupplierBrief[] = mockDataset.suppliers
+        .filter(s => (s.tier ?? 0) === 1)
+        .map(s => ({
+          supplierId: s.supplier_id,
+          companyName: s.company_name,
+          providerType: s.provider_type as SupplierBrief['providerType'],
+          status: (s.status || 'active') as SupplierBrief['status'],
+          riskLevel: (s.risk_level ?? 'low') as SupplierBrief['riskLevel'],
+        }));
+      setTier1Pool(tier1List);
+      setPool(tier1List); // Pool 확정된 것으로 취급 → STEP2 통과, 전 차수 트리 노출
+      setActiveBomVersionId(versionId);
+      return;
+    }
 
     // 1) BOM 버전 목록(실 bomVersionId) — 없으면 트리 합성 버전으로 폴백
     let versions: Awaited<ReturnType<typeof getProductBomVersions>> = [];
