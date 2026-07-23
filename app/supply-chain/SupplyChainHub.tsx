@@ -1150,6 +1150,28 @@ export default function SupplyChainHub() {
               </button>
             </div>
             <div className="p-4">
+              {/* 데모 가이드 STEP4~5("판정 근거 확인")가 정확히 이 협력사(신장 위반 케이스,
+                  S-REF-002)로 안내하는데, 아래 SupplierGeneralReviewContent는 원래 "자료
+                  수집 현황" 화면이라 좌표 기반 판정 근거를 안 보여준다(그 내용은 대시보드의
+                  RegulationResultsCard가 따로 갖고 있음, 이 화면과 무관). 가이드가 약속한
+                  내용을 실제로 보여주기 위해 데모 모드에서만 이 협력사에 한해 근거를 붙인다. */}
+              {isDemoMode() && reviewSupplier.id === 'S-REF-002' && (
+                <div className="mb-4 rounded-sm border border-alert-border bg-alert-bg p-4">
+                  <div className="flex items-center gap-2 text-sm font-bold text-alert-text">
+                    <AlertTriangle className="h-4 w-4" />
+                    판정 근거 — UFLPA(신장 위구르 강제노동 방지법) 위반 추정
+                  </div>
+                  <p className="mt-2 text-sm leading-6 text-alert-text">
+                    <b>공급망 맵에 이미 등록된 정제 공장</b>(Ganzhou Processing Plant, 중국)의 좌표를 조회한 결과
+                    신장 위구르 자치구 경계 내부로 확인됨(PostGIS ST_Within 판정, 좌표 43.8256, 87.6168 · 우루무치 인근).
+                    신장 지역은 강제노동 연관 원자재 생산지로 미 UFLPA에서 추정 대상으로 지정.
+                  </p>
+                  <p className="mt-2 text-sm leading-6 text-alert-text">
+                    이 판정은 맵 등록 정보만으로 나온 것이고, 아래 "협력사 정보 확인" 항목은 <b>아직 협력사가
+                    제출하지 않아</b> 비어 있습니다 — 그래서 원청이 아래 "추가 자료 요청하기"로 소명을 요구 중입니다.
+                  </p>
+                </div>
+              )}
               <SupplierGeneralReviewContent supplierId={reviewSupplier.id} supplierName={reviewSupplier.name} embedded mode="prime" />
             </div>
           </div>

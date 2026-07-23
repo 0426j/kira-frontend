@@ -4,11 +4,13 @@
 // 허브가 useSearchParams(productId)를 사용하므로 Suspense 경계로 감싼다(Next App Router 요구).
 import { Suspense } from 'react';
 import SupplyChainHub from '../SupplyChainHub';
+import DemoGuideOverlay from '@/components/DemoGuideOverlay';
 
 export default function SupplyChainMapPage() {
   return (
     <Suspense fallback={null}>
       <SupplyChainHub />
+      <DemoGuideOverlay />
     </Suspense>
   );
 }

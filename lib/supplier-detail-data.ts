@@ -63,16 +63,19 @@ export interface SupplierName {
   shortNameKo?: string; // 약칭 한글
 }
 
+// supplierId는 supply-chain-mock.ts의 supplierDetailIdMap이 맵 화면 협력사(sup-*)를
+//   여기로 연결하는 다리 역할 — 그래서 회사명이 지도에 뜨는 이름(company_name)과 반드시
+//   일치해야 한다(아니면 "협력사 상세" 팝업에 지도와 다른 회사가 뜨는 것처럼 보임).
 export const supplierNames: SupplierName[] = [
-  { supplierId: 'S-CELL-001', nameEn: 'Hanyang Cell Manufacturing Co., Ltd.', nameKo: '한양셀 제조(주)',          shortNameEn: 'Hanyang Cell',     shortNameKo: '한양셀' },
-  { supplierId: 'S-CAM-001',  nameEn: 'POS Cathode Materials Co., Ltd.',      nameKo: '포스 양극재(주)',          shortNameEn: 'POS Cathode',      shortNameKo: 'POS 양극재' },
+  { supplierId: 'S-CELL-001', nameEn: 'EcoBattery Co., Ltd.',                 nameKo: '에코배터리(주)',           shortNameEn: 'EcoBattery',       shortNameKo: '에코배터리' },
+  { supplierId: 'S-CAM-001',  nameEn: 'Eco Materials Co., Ltd.',              nameKo: '에코머티리얼즈(주)',        shortNameEn: 'Eco Materials',    shortNameKo: '에코머티리얼즈' },
   { supplierId: 'S-CAM-002',  nameEn: 'Yantai Cathode Technology Co., Ltd.',  nameKo: '옌타이 캐소드 기술유한공사', shortNameEn: 'Yantai Cathode',  shortNameKo: '옌타이 캐소드' },
   { supplierId: 'S-ANO-001',  nameEn: 'Mitsui Anode Industries, Ltd.',        nameKo: '미쓰이 음극재 공업(주)',    shortNameEn: 'Mitsui Anode',     shortNameKo: '미쓰이 음극재' },
   { supplierId: 'S-PRE-001',  nameEn: 'Quzhou Precursor Co., Ltd.',           nameKo: '취저우 전구체 유한공사',    shortNameEn: 'QZ Precursor',     shortNameKo: 'QZ 전구체' },
-  { supplierId: 'S-REF-001',  nameEn: 'Pilbara International Works Pty Ltd',  nameKo: '필바라 인터내셔널 웍스',    shortNameEn: 'Pilbara Refining', shortNameKo: '필바라 정제' },
-  { supplierId: 'S-REF-002',  nameEn: 'Ganzhou Rare Metals Co., Ltd.',        nameKo: '간저우 희귀금속 유한공사',  shortNameEn: 'Ganzhou Rare',     shortNameKo: '간저우 희귀금속' },
-  { supplierId: 'S-MINE-001', nameEn: 'Sulawesi Nickel Mine Corp.',           nameKo: '술라웨시 니켈광산(주)',     shortNameEn: 'Sulawesi Nickel',  shortNameKo: '술라웨시 니켈' },
-  { supplierId: 'S-MINE-002', nameEn: 'Katanga Cobalt Mining S.A.',           nameKo: '카탕가 코발트 광산',        shortNameEn: 'Katanga Cobalt',   shortNameKo: '카탕가 코발트' },
+  { supplierId: 'S-REF-001',  nameEn: 'Livent Corporation',                   nameKo: '리벤트 코퍼레이션',        shortNameEn: 'Livent',           shortNameKo: '리벤트' },
+  { supplierId: 'S-REF-002',  nameEn: 'Zhejiang Cobalt Co., Ltd.',            nameKo: '저장 코발트(주)',          shortNameEn: 'Zhejiang Cobalt',  shortNameKo: '저장 코발트' },
+  { supplierId: 'S-MINE-001', nameEn: 'PT Vale Indonesia',                    nameKo: 'PT 발레 인도네시아',        shortNameEn: 'Vale Indonesia',   shortNameKo: '발레 인도네시아' },
+  { supplierId: 'S-MINE-002', nameEn: 'DRC Mining Co.',                       nameKo: 'DRC 마이닝',              shortNameEn: 'DRC Mining',       shortNameKo: 'DRC 마이닝' },
   { supplierId: 'S-MINE-003', nameEn: 'Salar de Atacama Lithium S.A.',        nameKo: '아타카마 리튬 S.A.',       shortNameEn: 'SdA Lithium',      shortNameKo: '아타카마 리튬' },
 ];
 
@@ -100,14 +103,14 @@ export interface SupplierContact {
 
 export const supplierContacts: SupplierContact[] = [
   // S-CELL-001 Hanyang Cell
-  { contactId: 'C-001', supplierId: 'S-CELL-001', factoryId: 'F-001', name: '김지수 (Kim Jisu)',     nameEn: 'Kim Jisu',       role: 'ESG팀장',   department: 'ESG전략팀',   email: 'jisu.kim@hanyang-cell.co.kr',     phone: '+82-2-3456-7890',  mobile: '+82-10-1234-5678', isPrimary: true,  language: 'KO/EN' },
-  { contactId: 'C-002', supplierId: 'S-CELL-001', factoryId: 'F-002', name: '이준혁 (Lee Junhyuk)',  nameEn: 'Lee Junhyuk',    role: '품질관리팀장', department: '품질관리팀',  email: 'jh.lee@hanyang-cell.co.kr',       phone: '+82-43-215-8001',  mobile: '+82-10-2345-6789', isPrimary: false, language: 'KO' },
-  { contactId: 'C-003', supplierId: 'S-CELL-001', factoryId: 'F-003', name: '박민서 (Park Minseo)',  nameEn: 'Park Minseo',    role: '구매담당',   department: '구매팀',      email: 'ms.park@hanyang-cell.co.kr',      phone: '+82-43-215-8002',  mobile: '+82-10-3456-7890', isPrimary: false, language: 'KO/EN' },
+  { contactId: 'C-001', supplierId: 'S-CELL-001', factoryId: 'F-001', name: '김지수 (Kim Jisu)',     nameEn: 'Kim Jisu',       role: 'ESG팀장',   department: 'ESG전략팀',   email: 'jisu.kim@ecobattery.co.kr',     phone: '+82-2-3456-7890',  mobile: '+82-10-1234-5678', isPrimary: true,  language: 'KO/EN' },
+  { contactId: 'C-002', supplierId: 'S-CELL-001', factoryId: 'F-002', name: '이준혁 (Lee Junhyuk)',  nameEn: 'Lee Junhyuk',    role: '품질관리팀장', department: '품질관리팀',  email: 'jh.lee@ecobattery.co.kr',       phone: '+82-43-215-8001',  mobile: '+82-10-2345-6789', isPrimary: false, language: 'KO' },
+  { contactId: 'C-003', supplierId: 'S-CELL-001', factoryId: 'F-003', name: '박민서 (Park Minseo)',  nameEn: 'Park Minseo',    role: '구매담당',   department: '구매팀',      email: 'ms.park@ecobattery.co.kr',      phone: '+82-43-215-8002',  mobile: '+82-10-3456-7890', isPrimary: false, language: 'KO/EN' },
 
   // S-CAM-001 POS Cathode
-  { contactId: 'C-004', supplierId: 'S-CAM-001',  factoryId: 'F-004', name: '최유나 (Choi Yuna)',    nameEn: 'Choi Yuna',      role: 'ESG담당',    department: 'ESG팀',       email: 'yn.choi@pos-cathode.com',         phone: '+82-54-280-1100',  mobile: '+82-10-4567-8901', isPrimary: true,  language: 'KO/EN' },
-  { contactId: 'C-005', supplierId: 'S-CAM-001',  factoryId: 'F-005', name: '정태양 (Jung Taeyang)', nameEn: 'Jung Taeyang',   role: '포항공장장',  department: '생산운영팀',  email: 'ty.jung@pos-cathode.com',         phone: '+82-54-280-1200',  mobile: '+82-10-5678-9012', isPrimary: false, language: 'KO' },
-  { contactId: 'C-006', supplierId: 'S-CAM-001',  factoryId: 'F-006', name: '한소희 (Han Sohee)',    nameEn: 'Han Sohee',      role: '광양공장장',  department: '생산운영팀',  email: 'sh.han@pos-cathode.com',          phone: '+82-61-793-1200',  mobile: '+82-10-6789-0123', isPrimary: false, language: 'KO' },
+  { contactId: 'C-004', supplierId: 'S-CAM-001',  factoryId: 'F-004', name: '최유나 (Choi Yuna)',    nameEn: 'Choi Yuna',      role: 'ESG담당',    department: 'ESG팀',       email: 'yn.choi@ecomaterials.com',         phone: '+82-54-280-1100',  mobile: '+82-10-4567-8901', isPrimary: true,  language: 'KO/EN' },
+  { contactId: 'C-005', supplierId: 'S-CAM-001',  factoryId: 'F-005', name: '정태양 (Jung Taeyang)', nameEn: 'Jung Taeyang',   role: '포항공장장',  department: '생산운영팀',  email: 'ty.jung@ecomaterials.com',         phone: '+82-54-280-1200',  mobile: '+82-10-5678-9012', isPrimary: false, language: 'KO' },
+  { contactId: 'C-006', supplierId: 'S-CAM-001',  factoryId: 'F-006', name: '한소희 (Han Sohee)',    nameEn: 'Han Sohee',      role: '광양공장장',  department: '생산운영팀',  email: 'sh.han@ecomaterials.com',          phone: '+82-61-793-1200',  mobile: '+82-10-6789-0123', isPrimary: false, language: 'KO' },
 
   // S-CAM-002 Yantai Cathode
   { contactId: 'C-007', supplierId: 'S-CAM-002',  factoryId: 'F-007', name: 'Wei Liu',               nameEn: 'Wei Liu',        role: 'CEO',        department: 'Executive',   email: 'w.liu@yantai-cathode.cn',         phone: '+86-535-620-1000', mobile: '+86-139-5351-0001', isPrimary: true,  language: 'ZH/EN' },
@@ -122,12 +125,12 @@ export const supplierContacts: SupplierContact[] = [
   { contactId: 'C-012', supplierId: 'S-PRE-001',  factoryId: 'F-012', name: 'Li Wei',                nameEn: 'Li Wei',         role: 'ESG Manager', department: 'Compliance',  email: 'l.wei@qz-precursor.cn',           phone: '+86-570-801-1180', mobile: '+86-138-5701-0002', isPrimary: false, language: 'ZH' },
 
   // S-REF-001 Pilbara Refining
-  { contactId: 'C-013', supplierId: 'S-REF-001',  factoryId: 'F-013', name: 'Emma Watson',           nameEn: 'Emma Watson',    role: 'ESG Director', department: 'Sustainability', email: 'emma.w@piw-refining.au',        phone: '+61-8-9200-1100',  mobile: '+61-400-123-456',   isPrimary: true,  language: 'EN' },
-  { contactId: 'C-013B', supplierId: 'S-REF-001', factoryId: 'F-014', name: 'Tom Bradley',           nameEn: 'Tom Bradley',    role: 'Plant Manager', department: 'Operations',  email: 't.bradley@piw-refining.au',      phone: '+61-8-9200-1200',  mobile: '+61-400-234-567',   isPrimary: false, language: 'EN' },
+  { contactId: 'C-013', supplierId: 'S-REF-001',  factoryId: 'F-013', name: 'Emma Watson',           nameEn: 'Emma Watson',    role: 'ESG Director', department: 'Sustainability', email: 'emma.w@livent.com',        phone: '+61-8-9200-1100',  mobile: '+61-400-123-456',   isPrimary: true,  language: 'EN' },
+  { contactId: 'C-013B', supplierId: 'S-REF-001', factoryId: 'F-014', name: 'Tom Bradley',           nameEn: 'Tom Bradley',    role: 'Plant Manager', department: 'Operations',  email: 't.bradley@livent.com',      phone: '+61-8-9200-1200',  mobile: '+61-400-234-567',   isPrimary: false, language: 'EN' },
 
   // S-REF-002 Ganzhou Rare Metals
-  { contactId: 'C-014', supplierId: 'S-REF-002',  factoryId: 'F-015', name: 'Hong Chen',             nameEn: 'Hong Chen',      role: 'CEO',        department: 'Executive',   email: 'hong.chen@ganzhou-rare.cn',       phone: '+86-797-820-1000', mobile: '+86-139-7971-0001', isPrimary: true,  language: 'ZH/EN' },
-  { contactId: 'C-014B', supplierId: 'S-REF-002', factoryId: 'F-015', name: 'Xiao Min',              nameEn: 'Xiao Min',       role: 'Compliance Mgr', department: 'Legal',   email: 'xiao.min@ganzhou-rare.cn',        phone: '+86-797-820-1180', mobile: '+86-139-7971-0002', isPrimary: false, language: 'ZH' },
+  { contactId: 'C-014', supplierId: 'S-REF-002',  factoryId: 'F-015', name: 'Hong Chen',             nameEn: 'Hong Chen',      role: 'CEO',        department: 'Executive',   email: 'hong.chen@zhejiang-cobalt.cn',       phone: '+86-797-820-1000', mobile: '+86-139-7971-0001', isPrimary: true,  language: 'ZH/EN' },
+  { contactId: 'C-014B', supplierId: 'S-REF-002', factoryId: 'F-015', name: 'Xiao Min',              nameEn: 'Xiao Min',       role: 'Compliance Mgr', department: 'Legal',   email: 'xiao.min@zhejiang-cobalt.cn',        phone: '+86-797-820-1180', mobile: '+86-139-7971-0002', isPrimary: false, language: 'ZH' },
 
   // S-MINE-001 Sulawesi Nickel
   { contactId: 'C-015', supplierId: 'S-MINE-001', factoryId: 'F-016', name: 'Mary Reyes',            nameEn: 'Mary Reyes',     role: 'ESG Manager', department: 'Sustainability', email: 'm.reyes@nori-mining.id',        phone: '+62-21-8855-1100', mobile: '+62-812-3456-789',  isPrimary: true,  language: 'EN/ID' },
