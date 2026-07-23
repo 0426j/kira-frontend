@@ -22,6 +22,7 @@ import HitlReviewCard from '@/components/dashboard/HitlReviewCard';
 import NotificationFeed from '@/components/notifications/NotificationFeed';
 import { PRIME_DEEP_LINK_ROUTE } from '@/components/prime/PrimeNotificationBell';
 import { useApiNotifications } from '@/lib/useApiNotifications';
+import { useAuthGuard } from '@/lib/useAuthGuard';
 import Link from 'next/link';
 import clsx from 'clsx';
 
@@ -278,7 +279,9 @@ function TaskRow({ task }: { task: { rank: number; title: string; desc: string; 
 
 
 // ── 메인 페이지 ────────────────────────────────────────────────────
-export default function DashboardPage() {  const [apiKpis, setApiKpis] = useState<DashboardKpis | null>(null);
+export default function DashboardPage() {
+  const authReady = useAuthGuard();
+  const [apiKpis, setApiKpis] = useState<DashboardKpis | null>(null);
   // 규제검증 결과 — regulation 도메인. null=미로드, []=결과 없음.
   const [regResults, setRegResults] = useState<RegulationResult[] | null>(null);
   const [supplierStats, setSupplierStats] = useState<DashboardSupplierStats | null>(null);
@@ -332,6 +335,8 @@ export default function DashboardPage() {  const [apiKpis, setApiKpis] = useStat
   // 탭별 데이터 필터링
   const missingFieldCount = supplierStats?.incompleteCount ?? supplierCompleteness.reduce((sum, item) => sum + item.missingFields.length, 0);
   const highRiskSuppliers = supplierStats?.highRiskCount ?? suppliers.filter(s => s.risk === 'high' || s.risk === 'critical').length;
+
+  if (!authReady) return null;
 
   return (
     <>

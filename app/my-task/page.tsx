@@ -11,6 +11,7 @@ import PrimeAiParsingReviewModal from '@/components/dashboard/PrimeAiParsingRevi
 import RegulationReviewModal from '@/components/dashboard/RegulationReviewModal';
 import { getStoredRequests, type DataRequestRecord } from '@/lib/data-request-store';
 import { getSupplierName } from '@/lib/supplier-detail-data';
+import { useAuthGuard } from '@/lib/useAuthGuard';
 import {
   CheckCircle2, FileCheck2,
   ShieldAlert, UserCheck, ArrowRight, Bell, Plus, Send,
@@ -273,6 +274,7 @@ function RequestArea({ onReview }: { onReview?: (supplierId: string, supplierNam
 type MyTaskView = 'request' | 'hitl' | 'inputStatus';
 
 export default function MyTaskPage() {
+  const authReady = useAuthGuard();
   // 업무 분장 단위 허브 — 실제 쓰이는 기능만: 자료 요청(+추가), 협력사 승인(HITL), 입력 현황.
   const [view, setView] = useState<MyTaskView>('request');
   // 검토 클릭 시 AI 처리 뷰를 띄울 대상 협력사(데이터 추출 검토).
@@ -292,6 +294,9 @@ export default function MyTaskPage() {
   }, []);
   const openReview = (supplierId: string, supplierName: string) => setReview({ supplierId, supplierName });
   const visibleTasks = taskFilter === 'all' ? tasks : tasks.filter(t => t.status === taskFilter);
+
+  if (!authReady) return null;
+
   return (
     <>
       <PageHeader

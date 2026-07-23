@@ -5,8 +5,11 @@
 import { Suspense } from 'react';
 import SupplyChainHub from '../SupplyChainHub';
 import DemoGuideOverlay from '@/components/DemoGuideOverlay';
+import { useAuthGuard } from '@/lib/useAuthGuard';
 
 export default function SupplyChainMapPage() {
+  const authReady = useAuthGuard();
+  if (!authReady) return null;
   return (
     <Suspense fallback={null}>
       <SupplyChainHub />
