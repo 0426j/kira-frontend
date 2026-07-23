@@ -15,6 +15,8 @@ import {
 } from 'lucide-react';
 import clsx from 'clsx';
 import { login, setToken, setRefreshToken, setSessionUser, ApiError, isSupplierRole } from '@/lib/api';
+import { isDemoMode } from '@/lib/demo-fixtures';
+import DemoVideoModal from '@/components/DemoVideoModal';
 
 // API 모드 여부 — true면 실제 POST /auth/login, 아니면 데모 권한분기 흐름 유지
 const USE_API = process.env.NEXT_PUBLIC_USE_API === 'true';
@@ -24,7 +26,7 @@ type LoginRole = 'prime' | 'supplier';
 const demoAccounts: Record<LoginRole, { label: string; target: string }> = {
   prime: {
     label: '원청사 계정',
-    target: '/dashboard',
+    target: '/supply-chain/map',
   },
   supplier: {
     label: '협력사 계정',
@@ -43,6 +45,7 @@ export default function LoginPage() {
   const account = demoAccounts[role];
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showVideo, setShowVideo] = useState(false);
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -241,14 +244,39 @@ export default function LoginPage() {
               <ArrowRight className="h-4 w-4" />
             </button>
 
-            <div className="mt-4 text-center text-[11px] text-ink-500">
-              {USE_API
-                ? '입력한 계정으로 실제 인증 후 권한에 맞는 화면으로 접속합니다.'
-                : '데모 모드 — 인증 없이 권한 분기 흐름만 확인합니다.'}
-            </div>
+            {!USE_API && isDemoMode() && (
+              <div className="mt-3 rounded-sm border border-ink-700 bg-white p-3 shadow-control">
+                <div className="whitespace-nowrap text-center text-sm font-bold text-alert-text">
+                  데모 모드 — 인증 없이 권한 분기 흐름만 확인합니다.
+                </div>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowVideo(true)}
+                    className="flex items-center justify-center gap-1.5 rounded-xs border border-accent-600 bg-accent-50 px-3 py-2 text-sm font-bold text-accent-900 transition-colors hover:bg-accent-100"
+                  >
+                    시연 영상 시청
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/supply-chain/map?guide=1')}
+                    className="flex items-center justify-center gap-1.5 rounded-xs border border-accent-600 bg-accent-50 px-3 py-2 text-sm font-bold text-accent-900 transition-colors hover:bg-accent-100"
+                  >
+                    데모 가이드 체험
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {USE_API && (
+              <div className="mt-4 text-center text-[11px] text-ink-500">
+                입력한 계정으로 실제 인증 후 권한에 맞는 화면으로 접속합니다.
+              </div>
+            )}
           </div>
         </section>
       </div>
+      {showVideo && <DemoVideoModal onClose={() => setShowVideo(false)} />}
     </main>
   );
 }

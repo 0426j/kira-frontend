@@ -225,7 +225,7 @@ async function request<T = unknown>(
   // 데모 모드: 실제 네트워크 없이 가짜 응답. (raw면 snake 원본 유지, 아니면 camel 변환)
   if (DEMO_MODE) {
     const method = (rest.method ?? "GET").toString().toUpperCase();
-    const data = resolveDemo(path, method);
+    const data = await resolveDemo(path, method);
     return (raw ? data : snakeToCamel<T>(data)) as T;
   }
 

@@ -10,6 +10,7 @@ import { CheckCircle2, FileSignature, Loader2, Paperclip, Send, Users } from 'lu
 import ModalShell from './ModalShell';
 import { createDataConsent, createDataRequest, getSupplierContacts, type SupplierBrief } from '@/lib/api';
 import { addDemoNotification } from '@/lib/demo-notifications';
+import { isDemoMode } from '@/lib/demo-fixtures';
 import { CONSENT_ATTACHMENT, INVITE_MAIL_SUBJECT, buildInviteMailBody } from '@/lib/supply-chain-mail-template';
 import { buildConsentDocument, SCOPE_LABEL, SCOPE_ORDER } from '@/lib/consent-clauses';
 
@@ -27,7 +28,9 @@ interface DraftState {
 
 function initialDraft(s: SupplierBrief): DraftState {
   return {
-    email: '',
+    // 데모 모드는 실 협력사 담당자 조회가 없어(백엔드 없음) 이메일이 영원히 빈칸으로 남는다 —
+    //   가짜 수신자로 미리 채워 발송 버튼이 바로 눌리게 한다(운영은 그대로 빈칸에서 시작).
+    email: isDemoMode() ? `contact@${s.supplierId}.demo` : '',
     subject: INVITE_MAIL_SUBJECT,
     body: buildInviteMailBody(s.companyName, isUuid(s.supplierId) ? s.supplierId : undefined),
     sent: false,
