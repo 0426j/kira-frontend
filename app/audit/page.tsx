@@ -8,6 +8,7 @@ import { type AuditEntry } from '@/lib/data';
 import { getAuditTrail, type AuditTrailItem } from '@/lib/api';
 import { Search, Bot, Wrench, User, ChevronDown, ChevronRight, Hash, Clock } from 'lucide-react';
 import clsx from 'clsx';
+import { useAuthGuard } from '@/lib/useAuthGuard';
 
 function adaptAuditItem(item: AuditTrailItem): AuditEntry {
   return {
@@ -26,6 +27,7 @@ function adaptAuditItem(item: AuditTrailItem): AuditEntry {
 }
 
 export default function AuditPage() {
+  const authReady = useAuthGuard();
   const [expandedStep, setExpandedStep] = useState<number | null>(7);
   const [searchId, setSearchId] = useState('LOT-MIN-240514-D');
   const [auditTrail, setAuditTrail] = useState<AuditEntry[]>([]);
@@ -40,6 +42,8 @@ export default function AuditPage() {
   const totalDuration = auditTrail.reduce((s, e) => s + e.durationMs, 0);
   const llmCalls = auditTrail.filter(e => e.nodeType === 'agent').length;
   const toolCalls = auditTrail.filter(e => e.nodeType === 'tool').length;
+
+  if (!authReady) return null;
 
   return (
     <>

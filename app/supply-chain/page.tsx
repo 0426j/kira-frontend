@@ -8,6 +8,7 @@ import { useRouter } from 'next/navigation';
 import { AlertTriangle, ArrowRight, Loader2 } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import SupplyChainMapsPanel from '@/components/supply-chain/SupplyChainMapsPanel';
+import { useAuthGuard } from '@/lib/useAuthGuard';
 import {
   ApiError,
   getToken,
@@ -29,6 +30,7 @@ import {
 } from '@/lib/supply-chain-mock';
 
 export default function SupplyChainListPage() {
+  const authReady = useAuthGuard();
   const router = useRouter();
   const [chains, setChains] = useState<SupplyChainSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -141,6 +143,8 @@ export default function SupplyChainListPage() {
     if (chain.period_to) params.set('periodTo', chain.period_to);
     router.push(`/supply-chain/map?${params.toString()}`);
   }
+
+  if (!authReady) return null;
 
   return (
     <div className="min-h-screen bg-white text-ink-100">

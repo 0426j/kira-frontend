@@ -20,6 +20,7 @@ import {
 import Badge from '@/components/Badge';
 import PageHeader from '@/components/PageHeader';
 import TopStatCard from '@/components/TopStatCard';
+import { useAuthGuard } from '@/lib/useAuthGuard';
 import {
   ApiError,
   getSuppliers,
@@ -278,6 +279,7 @@ function HeaderFilter({
 }
 
 export default function SuppliersPage() {
+  const authReady = useAuthGuard();
   const [rows, setRows] = useState<SupplierRowData[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -389,6 +391,8 @@ export default function SuppliersPage() {
     'high-risk': '고위험 이상 협력사',
     'sla-overdue': 'SLA 초과 협력사',
   };
+
+  if (!authReady) return null;
 
   return (
     <>
